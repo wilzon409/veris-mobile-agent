@@ -1,0 +1,35 @@
+{
+  "name": "projectveris-mobile",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:web": "vite build",
+    "android:debug": "cd veris-mobile && ./gradlew assembleDebug",
+    "android:clean": "cd veris-mobile && ./gradlew clean",
+    "android:debug:win": "cd veris-mobile && gradlew.bat assembleDebug",
+    "android:clean:win": "cd veris-mobile && gradlew.bat clean",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.83",
+    "annyang": "^3.0.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.16.0",
+    "motion": "^12.38.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-router-dom": "^7.11.0",
+    "react-textarea-autosize": "^8.5.9",
+    "recharts": "^3.6.0"
+  },
+  "devDependencies": {
+    "@types/annyang": "^2.6.5",
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}

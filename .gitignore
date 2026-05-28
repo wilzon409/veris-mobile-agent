@@ -1,0 +1,28 @@
+﻿# Node
+node_modules/
+.env
+dist/
+
+# Android build outputs
+veris-mobile/app/build/
+veris-mobile/.gradle/
+veris-mobile/local.properties
+veris-mobile/build/
+
+# Gradle cache
+.gradle/
+
+# IDEs
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large data files
+migrated_prompt_history/
+
+# APK files (except in build outputs)
+*.apk
+*.aab

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Veris PhoneOps requires Accessibility Service to observe screen elements and execute automated tasks locally on your device.</string>
+</resources>

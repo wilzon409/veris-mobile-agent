@@ -1,0 +1,6 @@
+{
+  "name": "ProjectVeris Mobile",
+  "description": "A local-first Web UI prototype intended to interface with Android native PhoneOps. Currently runs mock orchestration, optional WebLLM, or OpenRouter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

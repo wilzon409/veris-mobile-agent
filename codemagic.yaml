@@ -1,0 +1,20 @@
+workflows:
+  android-workflow:
+    name: Veris Mobile Android Build
+    max_build_duration: 120
+    environment:
+      node: 20
+      java: 17
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Build web assets
+        script: npm run build
+      - name: Make Gradle Wrapper executable
+        script: chmod +x veris-mobile/gradlew
+      - name: Build debug APK
+        script: |
+          cd veris-mobile
+          ./gradlew assembleDebug
+    artifacts:
+      - veris-mobile/app/build/outputs/apk/debug/app-debug.apk

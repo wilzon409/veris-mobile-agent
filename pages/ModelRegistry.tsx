@@ -1,6 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { HFModel } from '../types';
+import {
+  MODEL_REGISTRY_STORAGE_KEY,
+  createInitialModelCatalog,
+  getDevelopmentGrowthModels,
+  mergeModelCatalog,
+} from '../services/modelCatalog';
 
 export const ModelRegistry: React.FC = () => {
   const [search, setSearch] = useState('');
@@ -10,24 +16,15 @@ export const ModelRegistry: React.FC = () => {
   const [models, setModels] = useState<HFModel[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('veris_registry');
+    const saved = localStorage.getItem(MODEL_REGISTRY_STORAGE_KEY);
     if (saved) {
-      setModels(JSON.parse(saved));
+      const merged = mergeModelCatalog(JSON.parse(saved));
+      setModels(merged);
+      localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(merged));
     } else {
-      const initial: HFModel[] = [
-        { id: '1', name: 'Qwen 2.5 7B Instruct', repo: 'Qwen/Qwen2.5-7B-Instruct-GGUF', size: '5.2 GB', downloads: '1.2M', isDownloaded: true, isMappedToNPU: true, quantization: 'Q4_K_M', format: 'GGUF', agentCapabilities: ['code', 'logic'], source: 'local' },
-        { id: '2', name: 'DeepSeek R1 Distill', repo: 'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B', size: '4.8 GB', downloads: '800k', isDownloaded: false, isMappedToNPU: false, quantization: 'Q4_K_M', format: 'GGUF', agentCapabilities: ['reasoning'], source: 'local' },
-        { id: '3', name: 'Gemma 2 9B IT', repo: 'google/gemma-2-9b-it-GGUF', size: '6.4 GB', downloads: '3.1M', isDownloaded: true, isMappedToNPU: false, quantization: 'Q4_K_M', format: 'GGUF', agentCapabilities: ['general', 'communication'], source: 'local' },
-        { id: '4', name: 'Phi-4 Mini', repo: 'microsoft/phi-4-mini-gguf', size: '0.9 GB', downloads: '400k', isDownloaded: true, isMappedToNPU: true, quantization: 'Q4_K_M', format: 'GGUF', agentCapabilities: ['math'], source: 'local' },
-        { id: 'or-1', name: 'Mistral 7B v0.3 (Free)', repo: 'mistralai/mistral-7b-instruct', size: 'Cloud', downloads: '10M+', isDownloaded: true, isMappedToNPU: false, quantization: 'FP16', format: 'EXL2', agentCapabilities: ['general', 'swarm'], source: 'openrouter', isFree: true },
-        { id: 'or-2', name: 'Llama 3.2 11B (Free)', repo: 'meta-llama/llama-3.2-11b-vision-instruct', size: 'Cloud', downloads: '25M+', isDownloaded: true, isMappedToNPU: false, quantization: 'FP16', format: 'EXL2', agentCapabilities: ['vision', 'swarm'], source: 'openrouter', isFree: true },
-        { id: 'or-3', name: 'Gemma 2 9B (Free)', repo: 'google/gemma-2-9b-it', size: 'Cloud', downloads: '15M+', isDownloaded: true, isMappedToNPU: false, quantization: 'FP16', format: 'EXL2', agentCapabilities: ['logic', 'swarm'], source: 'openrouter', isFree: true },
-        { id: 'or-4', name: 'Qwen 2.5 72B (Free)', repo: 'qwen/qwen-2.5-72b-instruct', size: 'Cloud', downloads: '8M+', isDownloaded: true, isMappedToNPU: false, quantization: 'BF16', format: 'EXL2', agentCapabilities: ['code', 'swarm'], source: 'openrouter', isFree: true },
-        { id: 'or-5', name: 'Hermes 3 Llama 3.1 (Free)', repo: 'nousresearch/hermes-3-llama-3.1-405b', size: 'Cloud', downloads: '2M+', isDownloaded: true, isMappedToNPU: false, quantization: 'FP16', format: 'EXL2', agentCapabilities: ['roleplay', 'swarm'], source: 'openrouter', isFree: true },
-        { id: '6', name: 'Gemma 2 27B IT', repo: 'google/gemma-2-27b-it-GGUF', size: '16.2 GB', downloads: '1.2M', isDownloaded: false, isMappedToNPU: false, quantization: 'Q4_K_M', format: 'GGUF', agentCapabilities: ['expert', 'agent_planning'], source: 'local' },
-      ];
+      const initial = createInitialModelCatalog();
       setModels(initial);
-      localStorage.setItem('veris_registry', JSON.stringify(initial));
+      localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(initial));
     }
   }, []);
 
@@ -40,7 +37,7 @@ export const ModelRegistry: React.FC = () => {
         clearInterval(interval);
         setModels(prev => {
           const next = prev.map(m => m.id === id ? { ...m, isDownloaded: true, downloadProgress: 100 } : m);
-          localStorage.setItem('veris_registry', JSON.stringify(next));
+          localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(next));
           return next;
         });
       } else {
@@ -77,7 +74,7 @@ export const ModelRegistry: React.FC = () => {
             operationStatus: 'success'
           } : m);
           
-          localStorage.setItem('veris_registry', JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
+          localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
           return nextState;
         });
         setTimeout(() => {
@@ -115,7 +112,7 @@ export const ModelRegistry: React.FC = () => {
             provisioningProgress: undefined,
             operationStatus: 'success'
           } : m);
-          localStorage.setItem('veris_registry', JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
+          localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
           return nextState;
         });
         setTimeout(() => {
@@ -142,7 +139,7 @@ export const ModelRegistry: React.FC = () => {
           operationStatus: 'success'
         } : m);
 
-        localStorage.setItem('veris_registry', JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
+        localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(nextState.map(({operationStatus, isEjecting, isProvisioning, ...rest}) => rest)));
         return nextState;
       });
       setTimeout(() => {
@@ -178,13 +175,15 @@ export const ModelRegistry: React.FC = () => {
       };
       const updated = [...models, newModel];
       setModels(updated);
-      localStorage.setItem('veris_registry', JSON.stringify(updated));
+      localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(updated));
     }
 
     setIsSyncing(false);
   };
 
   const allTypes = Array.from(new Set(models.flatMap(m => m.agentCapabilities || []))).sort();
+  const developmentGrowthModels = getDevelopmentGrowthModels(models);
+  const developmentGrowthCapabilities = Array.from(new Set(developmentGrowthModels.flatMap(m => m.agentCapabilities || []))).sort();
 
   const filteredModels = models.filter(m => 
     (m.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -226,7 +225,7 @@ export const ModelRegistry: React.FC = () => {
                 };
                 setModels(prev => {
                   const updated = [...prev, newModel];
-                  localStorage.setItem('veris_registry', JSON.stringify(updated));
+                  localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(updated));
                   return updated;
                 });
               }
@@ -251,7 +250,7 @@ export const ModelRegistry: React.FC = () => {
                 };
                 setModels(prev => {
                   const updated = [...prev, scanned];
-                  localStorage.setItem('veris_registry', JSON.stringify(updated));
+                  localStorage.setItem(MODEL_REGISTRY_STORAGE_KEY, JSON.stringify(updated));
                   return updated;
                 });
                 setIsSyncing(false);
@@ -344,6 +343,41 @@ export const ModelRegistry: React.FC = () => {
           </div>
         )}
       </div>
+
+      {developmentGrowthModels.length > 0 && (
+        <section className="glass p-5 rounded-3xl border border-cyan-500/20 bg-cyan-500/5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-cyan-400 mb-2">Development Growth Memory Stack</p>
+              <h3 className="text-lg font-black text-white uppercase tracking-tight">Local agent models for tools, teams, and quality loops</h3>
+              <p className="text-xs text-gray-400 mt-2 max-w-2xl leading-relaxed">
+                Curated open-weight models focused on code generation, growth operations, QA review, research synthesis, and durable llm_memory grounding. Veris keeps these local-first and still routes sensitive actions through privacy and permission gates.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+              <button
+                onClick={() => setSelectedType('llm_memory')}
+                className="px-4 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[10px] font-black uppercase tracking-widest hover:bg-cyan-500/20 transition-all"
+              >
+                Show Memory Models
+              </button>
+              <button
+                onClick={() => setSelectedType('quality')}
+                className="px-4 py-2 rounded-2xl bg-white/5 border border-white/10 text-gray-300 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all"
+              >
+                Show Quality Models
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {developmentGrowthCapabilities.map(capability => (
+              <span key={capability} className="text-[8px] font-black uppercase bg-black/30 border border-cyan-500/10 px-2 py-1 rounded-full text-cyan-200/80">
+                {capability}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredModels.map(model => (

@@ -11,7 +11,8 @@
     "android:clean": "cd veris-mobile && ./gradlew clean",
     "android:debug:win": "cd veris-mobile && gradlew.bat assembleDebug",
     "android:clean:win": "cd veris-mobile && gradlew.bat clean",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:model-catalog": "node --test tests/modelCatalog.test.ts"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.83",
